@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Me</title>
+    <!-- Tailwind CSS (Play CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body style="background-image: url('{% static "images/background_image.jpg" %}');"
+      class="bg-cover bg-center bg-no-repeat min-h-screen flex flex-col items-center justify-center p-4 antialiased text-gray-800">
+
+    <!-- Header -->
+    <div class="mb-10 text-center text-white drop-shadow-md relative z-10 w-full flex-shrink-0 mt-8">
+        <h1 class="text-4xl md:text-5xl font-bold tracking-tight mb-2">Weather Me <i class="fas fa-cloud-sun text-yellow-400"></i></h1>
+        <p class="text-white/80 font-medium">Real-time weather at your fingertips</p>
+    </div>
+
+    <!-- Main Glassmorphic Card -->
+    <div class="w-full max-w-lg mb-10 bg-white/20 backdrop-blur-xl border border-white/30 rounded-3xl p-6 md:p-8 shadow-2xl relative z-10">
+        
+        <!-- Search Bar -->
+        <form class="flex items-center gap-2 w-full mb-6 relative" method="GET" action="{% url 'index' %}">
+            <div class="relative w-full flex items-center">
+                <i class="fas fa-map-marker-alt absolute left-4 text-gray-500"></i>
+                <input type="text" name="city" placeholder="Search for a city..." 
+                    class="w-full pl-10 pr-14 py-4 bg-white/50 focus:bg-white/80 backdrop-blur-md border border-white/50 rounded-2xl outline-none focus:ring-4 focus:ring-indigo-300/50 transition-all font-medium text-gray-800 placeholder-gray-500 shadow-inner" 
+                    value="{{ city_searched|default_if_none:'' }}">
+                <button type="submit" 
+                        class="absolute right-2 bg-indigo-600 hover:bg-indigo-700 text-white w-10 h-10 flex items-center justify-center rounded-xl shadow-md transition-transform hover:scale-105 active:scale-95">
+                    <i class="fas fa-search text-sm"></i>
+                </button>
+            </div>
+        </form>
+
+        {% if error_message %}
+            <!-- Error Alert -->
+            <div class="bg-red-500/20 backdrop-blur-md border border-red-500/50 text-red-100 px-5 py-4 rounded-xl shadow-md flex items-center gap-3 animate-pulse">
+                <i class="fas fa-exclamation-circle text-xl shrink-0"></i>
+                <span class="font-semibold text-sm md:text-base">{{ error_message }}</span>
+            </div>
+        {% elif weather_data %}
+            <!-- Weather Display Area -->
+            <div class="flex justify-between items-center bg-white/30 backdrop-blur-md rounded-2xl p-6 mb-6 shadow-md border border-white/30">
+                <div class="text-gray-900 drop-shadow-sm">
+                    <h2 class="text-6xl md:text-7xl font-bold mb-1 tracking-tighter">{{ weather_data.temperature|floatformat:0 }}°</h2>
+                    <p class="text-xl capitalize font-semibold text-gray-800">{{ weather_data.description }}</p>
+                    <p class="text-sm font-semibold opacity-70 mt-1"><i class="fas fa-location-dot mr-1 text-red-500"></i> {{ weather_data.city }}, {{ weather_data.country }}</p>
+                </div>
+                <div class="shrink-0 -mr-4 drop-shadow-xl relative -top-3">
+                    <img src="http://openweathermap.org/img/wn/{{ weather_data.icon }}@4x.png" alt="Weather Icon" class="w-32 h-32 md:w-36 md:h-36 object-contain scale-110">
+                </div>
+            </div>
+
+            <!-- Details Grid -->
+            <div class="grid grid-cols-2 gap-4">
+                <!-- Condition -->
+                <div class="bg-white/30 backdrop-blur-md border border-white/40 rounded-2xl p-4 flex items-center gap-3 hover:bg-white/40 transition-colors shadow-sm">
+                    <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center text-indigo-500 shadow-sm shrink-0">
+                        <i class="fas fa-cloud text-base"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-[10px] uppercase tracking-wider text-gray-600 font-bold mb-0.5">Condition</div>
+                        <div class="font-bold text-gray-800 capitalize leading-tight truncate">{{ weather_data.description }}</div>
+                    </div>
+                </div>
+                <!-- Feels Like -->
+                <div class="bg-white/30 backdrop-blur-md border border-white/40 rounded-2xl p-4 flex items-center gap-3 hover:bg-white/40 transition-colors shadow-sm">
+                    <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center text-red-400 shadow-sm shrink-0">
+                        <i class="fas fa-temperature-half text-base"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-[10px] uppercase tracking-wider text-gray-600 font-bold mb-0.5">Feels Like</div>
+                        <div class="font-bold text-gray-800 leading-tight truncate">{{ weather_data.feels_like|floatformat:1 }}°C</div>
+                    </div>
+                </div>
+                <!-- Wind -->
+                <div class="bg-white/30 backdrop-blur-md border border-white/40 rounded-2xl p-4 flex items-center gap-3 hover:bg-white/40 transition-colors shadow-sm">
+                    <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center text-teal-500 shadow-sm shrink-0">
+                        <i class="fas fa-wind text-base"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-[10px] uppercase tracking-wider text-gray-600 font-bold mb-0.5">Wind</div>
+                        <div class="font-bold text-gray-800 leading-tight truncate">{{ weather_data.wind_speed }} m/s</div>
+                    </div>
+                </div>
+                <!-- Humidity -->
+                <div class="bg-white/30 backdrop-blur-md border border-white/40 rounded-2xl p-4 flex items-center gap-3 hover:bg-white/40 transition-colors shadow-sm">
+                    <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center text-blue-500 shadow-sm shrink-0">
+                        <i class="fas fa-tint text-base"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-[10px] uppercase tracking-wider text-gray-600 font-bold mb-0.5">Humidity</div>
+                        <div class="font-bold text-gray-800 leading-tight truncate">{{ weather_data.humidity }}%</div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <!-- Initial State -->
+            <div class="bg-black/10 backdrop-blur-md border border-white/10 rounded-2xl p-8 text-center mt-2 shadow-inner">
+                <i class="fas fa-globe-americas text-6xl text-white/40 mb-4 inline-block drop-shadow animate-pulse"></i>
+                <p class="text-white font-semibold text-lg drop-shadow-md">Search for a city</p>
+                <p class="text-white/70 text-sm mt-1 font-medium">Get accurate, real-time weather instantly.</p>
+            </div>
+        {% endif %}
+    </div>
+
+</body>
+</html>
